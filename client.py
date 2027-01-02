@@ -14,7 +14,7 @@ import os
 import urllib.request
 from typing import Any
 
-STANDBY_URL = "https://api-scope--contact-details-tech-stack-scraper.apify.actor"
+STANDBY_URL = "https://api.apify.com/v2/acts/api_scope~contact-details-tech-stack-scraper/run-sync-get-dataset-items"
 ENTERPRISE_GATEWAYS = {"proofpoint", "mimecast", "barracuda", "cisco", "sophos"}
 
 
@@ -30,8 +30,9 @@ def classify_domains(token: str, domains: list[str], force_live: bool = False) -
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        rows = json.loads(resp.read().decode("utf-8")).get("items") or []
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        rows = data if isinstance(data, list) else (data.get("items") or [])
 
     buckets: dict[str, list[dict[str, Any]]] = {
         "safe_google_workspace": [],
